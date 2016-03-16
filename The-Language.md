@@ -74,7 +74,7 @@ The default mode for a stage depends on whether there are any further parts in t
 
 The following options apply to all modes:
 
-- `+`: Apply the current stage in a loop until the output stops changing (either because the transformation becomes idempotent or because the regex no longer matches). This option makes Retina [Turing-complete](http://en.wikipedia.org/wiki/Turing_completeness) (see below for details).
+- `+`: Apply the current stage in a loop until the output stops changing (either because the transformation becomes idempotent or because the regex no longer matches). This option makes Retina [[Turing-complete|Turing-completeness]].
 - `;` and `:`: Turn Silent mode on and off, respectively (this determines whether the result of a stage is printed to the standard output stream). By default non-silent stages always print a trailing linefeed. The order of these with respect to `+` *matters*. A `;` or `:` before the `+` configure whether the entire *stage* does or doesn't print its result. A `;` or `:` after the `+` configures whether each *iteration* of the loop does or doesn't print its result.
 - `\`: Turn off Silent mode and suppress its trailing linefeed. Like `;` and `:` its relative position with respect to `+` matters.
 - `%`: Per-line mode. When this option is used, the input is split into lines (around linefeed characters, 0x0A), and the stage is applied to each line individually. The results are then joined back together with linefeeds. If the `%` appears before a `+`, that means the file is split into lines, the stage is applied in a loop to each line, and once all loops have terminated the results are joined back together. If the `%` appears after a `+`, the splitting and joining steps are done for every single iteration. This makes a difference when the stage inserts additional linefeed characters.
@@ -128,7 +128,7 @@ The following options can be applied to groups:
 
 - **Regex modifiers:** Remember that these options are toggles, so they toggle the modifier for all stages inside the group, and can then be switched off for individual subgroups or stages by repeating the modifier on those.
 - **Loops:** Groups can also be looped with `+` which repeats the entire group until the string remains unchanged during a full iteration.
-- **Silent mode:** `;`, `:` and `\` can be applied to groups, which affect whether anything is printed (and how) noce the entire group is completed. This is independent of whether the last stage in the group prints or not. The above comments regarding the relative order with `+` still apply.
+- **Silent mode:** `;`, `:` and `\` can be applied to groups, which affect whether anything is printed (and how) once the entire group is completed. This is independent of whether the last stage in the group prints or not. The above comments regarding the relative order with `+` still apply.
 - **Per-line mode:** Groups can be applied to each line separately with `%`. The above comments regarding the relative order with `+` still apply.
 
 Finally, since the most common use case of groups is building compound loops, there are two shorthands, `{` and `}`. These are short for `+(` and `+)`, respectively.
