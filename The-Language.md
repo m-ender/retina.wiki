@@ -248,7 +248,7 @@ As the name implies, this stage can be used to sort strings. It is currently als
 
 As a simple example, the following stage sorts all the non-empty lines in the input:
 
-     O`.+
+    O`.+
 
 Whereas this stage would sort all the characters in the string by their code points:
 
