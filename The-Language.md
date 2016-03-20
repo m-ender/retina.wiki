@@ -6,7 +6,7 @@ Retina was mainly developed for [code golf](https://en.wikipedia.org/wiki/Code_g
 
 Each program is grouped into **stages**. Each stage has a type and transforms its input (string) to an output string which is passed to the next stage. The first stage reads from the standard input stream. Each stage may optionally print its result to the standard output stream in addition to passing it on. By default, only the very last stage prints its result. Stages can also be grouped or be applied repeatedly in a loop.
 
-Most stages consist of a single "part", which is the regex itself and potentially a configuration string. Replacement stages consist of two "parts", where the first is the regex and the second is the substitution pattern.
+Most stages consist of a single "part", which is the regex itself and potentially a configuration string. A few stages consist of two "parts", where the first is the regex and the second is a substitution pattern.
 
 By default, Retina reads a single source file, where each of those "parts" is a separate line:
 
@@ -38,7 +38,7 @@ The first (and sometimes only) part of a stage contains the regex to be used. Ho
 
 is configured with `_Ss` (more on that later) and defines the regex as `a.`. Any further backticks are simply part of the regex (with one exception, also more on that later). If you want to use backticks in your regex, but do not want to configure the stage, just start the stage with a single backtick (which translates to an empty configuration).
 
-If the stage is a Replace stage, it consists of two parts, where the first is a regex with configuration as described above, and the second is the substitution pattern. You can use all the usual substitution elements like `$n`, as well as some custom ones (see below). If no second part is supplied (but Replace mode is enforced), the replacement string is assumed to be the empty string.
+If the stage uses a substitution (currently applies to all Replace stages and some Sort stages), it consists of two parts, where the first is a regex with configuration as described above, and the second is the substitution pattern. You can use all the usual substitution elements like `$n`, as well as some custom ones (see below). If no second part is supplied (but Replace mode is enforced), the replacement string is assumed to be the empty string.
 
 # Configuring stages
 
@@ -69,6 +69,7 @@ The default mode for a stage depends on whether there are any further parts in t
 - `G`: Grep
 - `A`: AntiGrep
 - `T`: Transliteration
+- `O`: Sort
 
 ## General Options
 
@@ -135,7 +136,7 @@ Finally, since the most common use case of groups is building compound loops, th
 
 # Stage types
 
-As outlined above, Retina currently supports 6 different stage types: Match, Replace, Split, Grep, AntiGrep, Transliteration.
+As outlined above, Retina currently supports 7 different stage types: Match, Replace, Split, Grep, AntiGrep, Transliteration, Sort.
 
 ## Match
 
@@ -236,3 +237,29 @@ Transliterate mode currently doesn't have any dedicated options, but it supports
 
 - **Limit 1:** Determines which matches to process. All matches outside of the constrained range are left unchanged.
 - **Limit 2:** Determines which characters in each match to transliterate.
+
+## Sort
+
+As the name implies, this stage can be used to sort strings. It is currently also the only stage that can use either one or two parts (that is, a substitution pattern is optional) — by default it doesn't and only needs a single part like most other stage types. The input is processed as follows:
+
+- The regex is applied to the input, and much like in a Split stage is separated into alternating strings which are either delimiters or matches.
+- The matches are then sorted (by default using standard lexicographic string sorting by their code points).
+- The sorted matches are then interleaved with the delimiters again.
+
+As a simple example, the following stage sorts all the non-empty lines in the input:
+
+     O`.+
+
+Whereas this stage would sort all the characters in the string by their code points:
+
+    Os`.
+
+Options can be used for even more elaborate sorting tasks:
+
+- `#`: Sort numerically instead. In each match, Retina looks for the first (signed) integer, and sorts the strings by the value of that integer. Matches that don't contain any digits will be treated as value `0`. Sorting in Retina is **stable**.
+- `$`: This is essentially "sort by". With this option, the stage expects a substitution pattern on the next line. Matches will be sorted by the result of that substitution. Again, this sorting is stable.
+- `^`: This reverses the matches after they have been sorted. Note that this isn't quite the same as sorting in descending order when combined with `#` or `$` (or both), since the order of matches that yield the same key will be reversed.
+
+Sort stages currently support one limit:
+
+- **Limit 1**: Determines which matches should be sorted. All matches that don't fall in this range are ignored and simply part of the delimiters around the matches.
