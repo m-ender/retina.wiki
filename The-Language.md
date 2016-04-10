@@ -2,6 +2,8 @@ Retina is a regex-based programming language. Every program works by reading a (
 
 Retina was mainly developed for [code golf](https://en.wikipedia.org/wiki/Code_golf) which may explain its very terse configuration syntax and some weird design decisions.
 
+[[_TOC_]]
+
 # Basics
 
 Each program is grouped into **stages**. Each stage has a type and transforms its input (string) to an output string which is passed to the next stage. The first stage reads from the standard input stream. Each stage may optionally print its result to the standard output stream in addition to passing it on. By default, only the very last stage prints its result. Stages can also be grouped or be applied repeatedly in a loop.
