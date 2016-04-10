@@ -1,4 +1,8 @@
+***Under construction...***
+
 Retina is perfectly capable of arithmetic computations, at least on integers. However, since all processing of data is string-based, the best representation of numbers is the [unary numeral system](https://en.wikipedia.org/wiki/Unary_numeral_system), where each integer `N` is represented represented as a string of `N` **1**s (or any other convenient character). Of course, this limits computations to natural numbers (i.g. non-negative integers) — we'll look into extensions to negative integers later. Since all mathematical operations have to be implemented manually on unary numbers in Retina, this article gives an overview of how various computations can be performed.
+
+**A note of caution regarding zeros:** Zeros can be a bit tricky in unary notation, since they correspond to the empty string. When you want to support unary zeros in your input for any sort of operation, that means that your regex will be able to match an empty string. If the input string contains more than just a single number, you'll have to be careful that these empty matches only occur in positions where you expect numbers to be. Whether and how exactly you ensure this depends very strongly on your specific scenario. Therefore, all the snippets below will assume that input is always non-zero. In most cases, adapting them for zero input only requires changing some `+`s or `*`s and potentially adding a lookaround to restrict admissible match positions. Keep this in mind if you have to deal with inputs that are potentially zero.
 
 # Converting from decimal to unary and back
 
@@ -54,4 +58,58 @@ Or if want to subtract 1, just don't include it in the captures:
     1(1)*
     $#1
 
-**A note of caution regarding zeros:** Zero outputs can be a bit tricky for both `$.&` and `$#1`. A zero in unary representation is just an empty string. The `.` and `#` modifiers are perfectly capable of working with those and correctly inserting `0`, but there's a fair chance, that you might get additional empty matches if your regex allows for them, so you might end up with zeroes all over the place (especially unexpected trailing zeroes after all non-zero numbers are a common issue). If your regex allows for empty matches, make sure to constrain it sufficiently that it only matches in those places where you expected the unary representation to be.
+# Basic arithmetic
+
+This section covers the basic arithmetic operators, i.e. addition, subtraction, multiplication, division, and also modulo.
+
+## Addition
+
+Adding two (or more) numbers is the simplest thing in unary. Simply remove the delimiters, such that all the numbers are written back to back. E.g. if you've separated your inputs with `;`:
+
+```
+;
+
+```
+
+This works for an arbitrary number of inputs. Note that if you want to convert the result back to decimal using the match approach, you don't need to do anything at all: just count all the `1`s in the string.
+
+Addition with a fixed second operand (i.e. adding a hard-coded `N` to the input) is also quite simple using the repetition operator. The only question is how to match the input. This depends a bit on your exact scenario. You just need to make sure that you get a single match per number. If you've only got the number in the string something like `^` suffices. E.g. if you want to add `15` to the input:
+
+    ^
+    15%*
+
+If there are multiple numbers, it's usually easiest to match the entire number, and replace it with itself plus whatever you want to add:
+
+    1+
+    $&15$*
+
+Remember that this implies a right-hand argument `1` for `$*`. Simpler solutions may be possible depending on the assumptions you can make about your input.
+
+## Subtraction
+
+Of course, the natural numbers aren't closed under subtraction, which means given inputs `a` and `b`, `a - b` isn't necessarily a natural number. Ideally, you'll be able to assume that `a ≥ b` so you don't have to worry about this. If `b > a` is a possibility, then there are several reasonable ways to define the result `a - b` on the natural numbers. The two most natural implementations of subtraction in Retina allow for two such extensions.
+
+Subtracting one number from another is fairly easy with a backreference. If the input is `a;b`, we can compute `a - b` as follows:
+
+```
+(1+);\1
+
+```
+
+Interestingly, this code gives the same result if the input is given as `b;a`. This is because this stage actually computes `|a - b|`.
+
+There is another way to implement this: instead of using a backreference, we only remove one pair of digits from both numbers at the same time, but do so in a loop:
+
+    +`1;1
+    ;
+
+However, note that this leaves the separator `;` in the string which you may or may not have to remove manually. The upside is that the `;` will be on the or the right of the result, depending on whether `a > b` or `b < a`. That means, this solution can easily be adapted to compute `max(a - b, 0)`, i.e. to clamp the subtraction to the natural numbers:
+
+```
++`1;1
+;
+;1*
+
+```
+
+We will revisit subtraction later when talking about extending the unary representation to negative integers.
