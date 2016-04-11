@@ -168,3 +168,42 @@ Finally, how do we multiply a single number by a hardcoded second operand? Simil
 
     1
     15$*
+
+## Division
+
+Division is comparably simply. Of course, the natural numbers aren't closed under division either, so we need to decide if we want to round down or up (provided we can't guarantee that `b` divides `a` exactly). Let's assume we want to round down first.
+
+The idea is to check how many backreferences of `b` fit into `a`. For simplicity, let's consider an input format of `b;a` first. To take care of the rounding down, we simply match any extraneous digits in `a` to remove them:
+
+    (1+);(\1)*1*
+    $#2$*
+
+We might be restricted to taking input as `a;b` though. The above solution can be adapted using either a lookahead or right-to-left matching. The latter is a bit easier (remember to also *read* the regex from right to left):
+
+    r`1*(\2)*;(1+)
+    $#1$*
+
+Rounding up can be done quite easily by pushing an additional capture for group `1` if any additional `1`s have to be removed:
+
+    r`(?<1>1+)?(\2)*;(1+)
+    $#1$*
+
+Division by a constant is even simpler. We just check how often the constant fits into the number, so we don't need a backreference and therefore we don't need RTL mode either. Dividing by `15`:
+
+    (1{15})*1*
+    $#1$*
+
+Or rounding up:
+
+    (1{15})*(?<1>1+)?
+    $#1$*
+
+Also note that if you've only got a single number in the string, and you want the output to be merely the decimal result, you can use the counting feature of match stages instead. Rounding down:
+
+    M`1{15}
+
+Rounding up:
+
+    M`1{1,15}
+
+And of course the ``M` `` can be omitted if this is your program's last stage. Unfortunately, I don't think there's a good way to divide a fixed constant by the input. In that case, it seems to be simplest to prepend the constant to the input and use the two-operand version above.
