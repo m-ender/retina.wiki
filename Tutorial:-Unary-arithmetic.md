@@ -171,7 +171,7 @@ Finally, how do we multiply a single number by a hardcoded second operand? Simil
 
 ## Division
 
-Division is comparably simply. Of course, the natural numbers aren't closed under division either, so we need to decide if we want to round down or up (provided we can't guarantee that `b` divides `a` exactly). Let's assume we want to round down first.
+Division is comparably simple. Of course, the natural numbers aren't closed under division either, so we need to decide if we want to round down or up (provided we can't guarantee that `b` divides `a` exactly). Let's assume we want to round down first.
 
 The idea is to check how many backreferences of `b` fit into `a`. For simplicity, let's consider an input format of `b;a` first. To take care of the rounding down, we simply match any extraneous digits in `a` to remove them:
 
