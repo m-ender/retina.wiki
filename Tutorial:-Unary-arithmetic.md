@@ -112,4 +112,57 @@ However, note that this leaves the separator `;` in the string which you may or 
 
 ```
 
+Subtracting a fixed constant from a number is trivial by matching and removing the desired amount of digits. Just make sure to anchor the match to one end of the number so that it can only match once. Subtracting 15:
+
+```
+\b1{15}
+
+```
+
+Note that this will leave the number unchanged if it is greater than 15. To clamp subtraction to non-negative results instead, we can simply make the quantifier variable:
+
+```
+\b1{1,15}
+
+```
+
+Subtracting a single input *from* a fixed constant is a bit trickier. Conceptually the simplest solution might be to insert the constant into the string and apply the two-operand computation above. Alternatively, [we can make use of balancing groups](http://stackoverflow.com/a/17004406/1633117) if we really want to perform this computation in a single step. The idea is to push `N` empty matches onto a stack (e.g. group 1) and then remove one for every digit in the input. Using the `#` modifier in the substitution we can determine how many captures were left:
+
+    (){15}(?<-1>1)+
+    $#1$*
+
+Note that this actually computes `|15 - b|`, so when `b > 15`, we will end up with `b - 15`. This is because the regex will stop matching `1`s after the first `15`, remove those completely, and the remainder will be unchanged. To clamp subtraction to non-negative results instead, we'll just have to match additional `1`s separately:
+
+    (){15}(?<-1>1)+1*
+    $#1$*
+
 We will revisit subtraction later when talking about extending the unary representation to negative integers.
+
+## Multiplication
+
+Now it gets a bit trickier. To multiply two numbers `a` and `b`, we want to replace each digit in `a` with a copy of `b`. This can be done with a lookahead:
+
+    1(?=.*;(1+))
+    $1
+
+The problem with this is that it turns `a;b` into `a*b;b`. Usually, we also want to get rid of the `b`. To do that we could append a second stage that removes `;1+`. However, since the substitution of the above stage doesn't contain any literals (but only the group reference `$1`), we can actually squeeze the cleanup into that:
+
+    1(?=.*;(1+))|.
+    $1
+
+Now for each digit in `a`, the left alternative matches and we replace it with a copy of `b`. But for the separator, the `1` doesn't match and for the digits in `b`, the lookahead doesn't match, so the engine will match those characters with `.` instead. But now group 1 is unused so `$1` gives an empty string and these characters are simply removed.
+
+As opposed to addition, this doesn't work for multiple arguments out of the box. I don't know of a simpler way to compute a product of several integers other than folding multiplication over successive pairs. There are several ways to do that though. Assume that our input is `a;b;c` and we want to computer `a*b*c`. It appears to be simplest to fold the multiplication such that a single application gives `a*c;b` even though that seems somewhat convoluted. However, by doing the main computation on the first number and simultaneously removing the last number, we can quite easily ensure that only those parts are processed. Here is the code:
+
+    +`\G1(?=.*;(1+))|;1+$
+    $1
+
+Note that the `+` is just Retina's loop option, which does the folding. If you omitted it, then the result stage would exactly do one step of the above computation. Note that otherwise there are only two small differences from the two-argument case:
+
+1. We now need `\G` to ensure that only digits in the first input are replaced, because now the lookahead can also match digit in all other inputs except the last. Note that we *don't* need to change the lookahead. The greediness of `.*` ensures that we always multiply the first input by the last.
+2. The removal is done on the entire last input at once using `;1+$`. This is because we need the anchor `$` to ensure that only the last input is removed, otherwise this part would match both `b` and `c`.
+
+Finally, how do we multiply a single number by a hardcoded second operand? Similar to hardcoded addition, we can use the repetition operator to replace each digit with a fixed number of `1`s. E.g. multiplying by 15:
+
+    1
+    15$*
