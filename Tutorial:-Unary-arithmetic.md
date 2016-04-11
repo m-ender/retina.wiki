@@ -207,3 +207,31 @@ Rounding up:
     M`1{1,15}
 
 And of course the ``M` `` can be omitted if this is your program's last stage. Unfortunately, I don't think there's a good way to divide a fixed constant by the input. In that case, it seems to be simplest to prepend the constant to the input and use the two-operand version above.
+
+## Modulo
+
+The modulo operation sort of falls out of the above division solutions. Instead of counting how often `b` fits into `a` we remove all multiples of `b` from `a`. If the input is `b;a` that's simply:
+
+```
+(1+);\1*
+
+```
+
+Otherwise, we return to right-to-left matching:
+
+```
+r`\1*;(1+)
+
+```
+
+The same goes for modulo a fixed number:
+
+```
+1{15}
+
+```
+
+Note that this makes it very easy to implement `divmod`, i.e. turn `a;b` into `(a/b);(a%b)`:
+
+    r`(1*)(\3)*;(1+)
+    $#2$*1;$1
