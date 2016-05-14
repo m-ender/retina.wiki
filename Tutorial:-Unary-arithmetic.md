@@ -235,3 +235,14 @@ Note that this makes it very easy to implement `divmod`, i.e. turn `a;b` into `(
 
     r`(1*)(\3)*;(1+)
     $#2$*1;$1
+
+## GCD (Greatest Common Divisor, Highest Common Factor, HCF)
+
+It is quite easy to find the GCD in Retina. We don't even need to use the Euclidean Algorithm.
+
+Assuming the input is `a;b`:
+
+    ^(1+)\1*;\1+$
+    $1
+
+This finds the greatest (greedy regex delimiter) number of which the two numbers are its multiple, and then replace the whole string by that number.
