@@ -5,6 +5,9 @@
 1. [Base conversion](https://github.com/mbuettner/retina/wiki/Tutorial%3A-Unary-arithmetic/_edit#base-conversion)
     1. [Decimal to Unary](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#decimal-to-unary)
     2. [Unary to Decimal](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#unary-to-decimal)
+    3. [Binary to Unary](https://github.com/mbuettner/retina/wiki/Tutorial%3A-Unary-arithmetic#binary-to-unary)
+    4. [Unary to Binary](https://github.com/mbuettner/retina/wiki/Tutorial%3A-Unary-arithmetic#unary-to-binary)
+    5. [Unary to Any Base](https://github.com/mbuettner/retina/wiki/Tutorial%3A-Unary-arithmetic/_edit#unary-to-any-base-positive-integer-base)
 2. [Basic arithmetic](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#basic-arithmetic)
     1. [Addition](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#addition)
     2. [Subtraction](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#subtraction)
@@ -74,6 +77,51 @@ Or if want to subtract 1, just don't include it in the captures:
 
     1(1)*
     $#1
+
+## Binary to Unary
+
+```
+1
+01
++`10
+011
+^0+
+
+````
+
+It uses [this algorithm](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#gcd-greatest-common-divisor-highest-common-factor-hcf), but used `1` instead of `|`.
+
+Note that the second rule is applied first, then followed by repeated application of the first rule, and finally one application of the third rule.
+
+Only the second rule needs repetition.
+
+## Unary to Binary
+
+    +`(1+)\1
+    ${1}0
+    01
+    1
+
+The first stage is repeated.
+
+It matches groups that are repeated once, and then only copies the repeated group once, and add a 0 behind it.
+
+This stage effectively does the repeated carrying.
+
+However, we need to replace `01` with `1` to finish the conversion.
+
+## Unary to Any Base (Positive Integer Base)
+
+Let us say that we would like to convert unary to base 3.
+
+    +`(1+)\1\1
+    ${1};
+    ^
+    ;
+    ;(1*)
+    $.1
+
+To modify it to other bases, just modify the first line. For example, base 4 would have the first line being `+\`(1+)\1\1\1` (or `\1{3}` instead of `\1\1\1` which makes it shorter).
 
 # Basic arithmetic
 
