@@ -1,12 +1,27 @@
 ***Under construction...***
 
+## Table of contents
+
+1. [Base conversion](https://github.com/mbuettner/retina/wiki/Tutorial%3A-Unary-arithmetic/_edit#base-conversion)
+    1. [Decimal to Unary](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#decimal-to-unary)
+    2. [Unary to Decimal](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#unary-to-decimal)
+2. [Basic arithmetic](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#basic-arithmetic)
+    1. [Addition](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#addition)
+    2. [Subtraction](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#subtraction)
+    3. [Multiplication](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#multiplication)
+    4. [Divsion](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#division)
+    5. [Modulo](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#modulo)
+    6. [GCD](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#gcd-greatest-common-divisor-highest-common-factor-hcf)
+
+----
+
 Retina is perfectly capable of arithmetic computations, at least on integers. However, since all processing of data is string-based, the best representation of numbers is the [unary numeral system](https://en.wikipedia.org/wiki/Unary_numeral_system), where each integer `N` is represented represented as a string of `N` **1**s (or any other convenient character). Of course, this limits computations to natural numbers (i.g. non-negative integers) — we'll look into extensions to negative integers later. Since all mathematical operations have to be implemented manually on unary numbers in Retina, this article gives an overview of how various computations can be performed.
 
 I'm hoping that this article can both act as a reference when looking for a specific mathematical operation as well as a learning resource that can be read from top to bottom to get a better grasp on how to solve more general problems in Retina.
 
 **A note of caution regarding zeros:** Zeros can be a bit tricky in unary notation, since they correspond to the empty string. When you want to support unary zeros in your input for any sort of operation, that means that your regex will be able to match an empty string. If the input string contains more than just a single number, you'll have to be careful that these empty matches only occur in positions where you expect numbers to be. Whether and how exactly you ensure this depends very strongly on your specific scenario. Therefore, all the snippets below will assume that input is always non-zero. In most cases, adapting them for zero input only requires changing some `+`s or `*`s and potentially adding a lookaround to restrict admissible match positions. Keep this in mind if you have to deal with inputs that are potentially zero.
 
-# Converting from decimal to unary and back
+# Base conversion
 
 Before we start processing unary numbers, we have to get those unary representations. More likely than not, we want decimal input and output, so we'll have to do some conversion. This section covers only decimal/unary. More generic base conversion will be treated later.
 
