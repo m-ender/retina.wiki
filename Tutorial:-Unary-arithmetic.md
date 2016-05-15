@@ -5,16 +5,17 @@
 1. [Base conversion](https://github.com/mbuettner/retina/wiki/Tutorial%3A-Unary-arithmetic/_edit#base-conversion)
     1. [Decimal to Unary](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#decimal-to-unary)
     2. [Unary to Decimal](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#unary-to-decimal)
-    3. [Binary to Unary](https://github.com/mbuettner/retina/wiki/Tutorial%3A-Unary-arithmetic#binary-to-unary)
-    4. [Unary to Binary](https://github.com/mbuettner/retina/wiki/Tutorial%3A-Unary-arithmetic#unary-to-binary)
-    5. [Unary to Any Base](https://github.com/mbuettner/retina/wiki/Tutorial%3A-Unary-arithmetic/_edit#unary-to-any-base-positive-integer-base)
+    3. [Binary to Unary](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#binary-to-unary)
+    4. [Unary to Binary](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#unary-to-binary)
+    5. [Unary to Any Base](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic/#unary-to-any-base-positive-integer-base)
 2. [Basic arithmetic](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#basic-arithmetic)
     1. [Addition](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#addition)
     2. [Subtraction](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#subtraction)
     3. [Multiplication](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#multiplication)
     4. [Divsion](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#division)
     5. [Modulo](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#modulo)
-    6. [GCD](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#gcd-greatest-common-divisor-highest-common-factor-hcf)
+    6. [Divmod](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#divmod)
+    7. [GCD](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#gcd-greatest-common-divisor-highest-common-factor-hcf)
 
 ----
 
@@ -122,6 +123,20 @@ Let us say that we would like to convert unary to base 3.
     $.1
 
 To modify it to other bases, just modify the first line. For example, base 4 would have the first line being `+\`(1+)\1\1\1` (or `\1{3}` instead of `\1\1\1` which makes it shorter).
+
+Alternatively, you could repeatedly apply [divmod](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#divmod):
+
+    +r`(1*)(\3)*(?<=1);(1+)$
+    $1;$#2$*1;$3
+
+The `(?<=1)` checks that the number is not zero, or else we would loop forever!
+
+For example, `11111111111;111` (`eleven;three`) gets converted to `11;;1;;111` (`0102_3`, digits reversed) through the following steps (you can see this by putting a colon between `+` and `r`!):
+
+- `11;111;111` (`32_3`)
+- `11;;1;111` (`102_3`)
+- `11;;1;;111` (`0102_3`)
+- Now the number is `0` and the replacement stopped.
 
 # Basic arithmetic
 
@@ -293,6 +308,8 @@ The same goes for modulo a fixed number:
 1{15}
 
 ```
+
+## Divmod
 
 Note that this makes it very easy to implement `divmod`, i.e. turn `a;b` into `(a/b);(a%b)`:
 
