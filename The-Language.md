@@ -1,4 +1,4 @@
-Retina is a regex-based programming language. Every program works by reading a (finite) string from standard input, transforming it via one or more regex operations (e.g. matching, splitting, and most of all substituting). Under the hood, it uses .NET's regex engine, which means that both the .NET flavour and the ECMAScript flavour are available.
+Retina is a regex-based recreational programming language. Every program works by reading a (finite) string from standard input, transforming it via one or more regex operations (e.g. matching, splitting, and most of all substituting). Under the hood, it uses .NET's regex engine, which means that both the .NET flavour and the ECMAScript flavour are available.
 
 Retina was mainly developed for [code golf](https://en.wikipedia.org/wiki/Code_golf) which may explain its very terse configuration syntax and some weird design decisions.
 
@@ -70,6 +70,7 @@ The default mode for a stage depends on whether there are any further parts in t
 - `A`: AntiGrep
 - `T`: Transliteration
 - `O`: Sort
+- `D`: Deduplicate
 
 ## General Options
 
@@ -79,6 +80,7 @@ The following options apply to all modes:
 - `;` and `:`: Turn Silent mode on and off, respectively (this determines whether the result of a stage is printed to the standard output stream). By default non-silent stages always print a trailing linefeed. The order of these with respect to `+` *matters*. A `;` or `:` before the `+` configure whether the entire *stage* does or doesn't print its result. A `;` or `:` after the `+` configures whether each *iteration* of the loop does or doesn't print its result.
 - `\`: Turn off Silent mode and suppress its trailing linefeed. Like `;` and `:` its relative position with respect to `+` matters.
 - `%`: Per-line mode. When this option is used, the input is split into lines (around linefeed characters, 0x0A), and the stage is applied to each line individually. The results are then joined back together with linefeeds. If the `%` appears before a `+`, that means the file is split into lines, the stage is applied in a loop to each line, and once all loops have terminated the results are joined back together. If the `%` appears after a `+`, the splitting and joining steps are done for every single iteration. This makes a difference when the stage inserts additional linefeed characters.
+- `*`: Dry run. Implicit turns off Silent mode. After this stage or group completes, restore the string to its previous value. This allows printing strings without having to continue with the string that was just printed.
 
 ## Limits
 
@@ -131,12 +133,13 @@ The following options can be applied to groups:
 - **Loops:** Groups can also be looped with `+` which repeats the entire group until the string remains unchanged during a full iteration.
 - **Silent mode:** `;`, `:` and `\` can be applied to groups, which affect whether anything is printed (and how) once the entire group is completed. This is independent of whether the last stage in the group prints or not. The above comments regarding the relative order with `+` still apply.
 - **Per-line mode:** Groups can be applied to each line separately with `%`. The above comments regarding the relative order with `+` still apply.
+- **Dry run:** `*` can be applied to groups in the same way it's applied to individual stages, and the string from before the group will be restored at the end.
 
 Finally, since the most common use case of groups is building compound loops, there are two shorthands, `{` and `}`. These are short for `+(` and `+)`, respectively.
 
 # Stage types
 
-As outlined above, Retina currently supports 7 different stage types: Match, Replace, Split, Grep, AntiGrep, Transliteration, Sort.
+As outlined above, Retina currently supports 8 different stage types: Match, Replace, Split, Grep, AntiGrep, Transliteration, Sort, Deduplication.
 
 ## Match
 
@@ -146,11 +149,12 @@ Match mode currently supports the following options:
 
 - `!`: Instead of the number of matches, the result is a linefeed-separated list of all matches.
 - `&`: Consider overlapping matches. Normally, the regex engine will start looking for the next match after the *end* of the previous match. With this mode, Retina will instead look for the next match after the *beginning* of the previous match. Note that this will still not take into account overlapping matches which start at the same position (but end at different positions.)
+- `@`: Count or print only unique matches (in order of first appearance). The unique matches are determined *after* applying any limits (see below).
 
 Match mode currently supports two limits:
 
 - **Limit 1:** Determines which matches to consider. With the `!` option, this means which matches are included in the resulting list. Without the option, only matches in the restricted range are counted. That means applying a `<` limit sets a maximum on the output. A `>` limit subtracts the limit from the output (down to a minimum of 0), etc.
-- **Limit 2:** This limit only applies to the `!` option and determines which characters of the match to include in the output. So a second limit of `3` would only include the first three characters in every match, and a limit of `5=` would only include the fifth character in every match if it exists.
+- **Limit 2:** This limit only applies to the `!` and `@` options and determines which characters of the match to include in the output. So a second limit of `3` would only include the first three characters in every match, and a limit of `5=` would only include the fifth character in every match if it exists.
 
 ## Replace
 
@@ -163,6 +167,7 @@ Replace mode does not use .NET's built-in `Regex.Replace`, but a custom implemen
 - `$n`: Is an escape sequence for a linefeed character (0x0A), much like `\n` inside a regex.
 - `$#1`, `$#{foo}`: By inserting `#` into a group reference, the number of captures made by that group is included (instead of the value of the last capture). This also works with `$#+`. This creates a simple way to count things and convert unary to decimal.
 - `$.1`, `$.{foo}`: By inserting `.` into a group reference, the length of the (most recent) capture is included (instead of the value). This also works with the substitution elements ``$.` ``, `$.'`, `$._`, `$.&` and `$.+`.
+- `$%_`, ``$%` ``, `$%'`: Like `$_`, ``$` ``, `$'`, respectively, but the result is cut off at the closest linefeed before and/or after the match. `.` and `%` can be combined in that order. For example, `$%_` inserts the current line or ``$.%` `` inserts the (0-based) horizontal position of the match. Note that `$%_` may span several lines if the match itself includes one or more linefeeds. E.g. if the match is itself a linefeed, `$%_` inserts the line in front and after it. Or if a full line is matched including its trailing linefeed, then `$%'` inserts the next line (without its trailing linefeed).
 - `$*_`: `_` can be replaced with any character. This repeats that character *n* times where *n* is the first decimal number in the result of the preceding token. Literal integers are treated as single tokens. Otherwise, each character in a literal is treated as a separate token. This creates a simple way to convert decimal to unary, e.g. by replacing `\d+` with `$&$*1`. If there is no preceding token, `$&` is implied. If there is no character after `$*`, `1` is implied. So the previous example can be shortened to replacing `\d+` with `$*`.
 
 ## Split
@@ -205,6 +210,8 @@ First, both `from` and `to` are expanded to lists of characters, using similar r
 - If `-` is preceded and followed by a single character or escape sequence it denotes a range. As opposed to regex, ranges can be both ascending and descending. `0-4` denotes `01234`, but `d-a` denotes `dcba`. Ranges can also be degenerate, e.g. `a-a`. Backticks have to be escaped. A hyphen at the beginning or end of the current segment, or one which follows immediately after another range is treated literally. The character classes listed below are ignored when they appear as one end of a range.
 - There are several built-in character classes. As opposed to regex, they do not need a backslash, so be careful when using literal letters in your code:
   - `d` is equivalent to `0-9`.
+  - `E` is equivalent to `02468`.
+  - `O` is equivalent to `13579`.
   - `H` is equivalent to `0-9A-F`.
   - `h` is equivalent to `0-9a-f`.
   - `L` is equivalent to `A-Z`.
@@ -240,7 +247,7 @@ Transliterate mode currently doesn't have any dedicated options, but it supports
 
 ## Sort
 
-As the name implies, this stage can be used to sort strings. It is currently also the only stage that can use either one or two parts (that is, a substitution pattern is optional) — by default it doesn't and only needs a single part like most other stage types. The input is processed as follows:
+As the name implies, this stage can be used to sort strings. This stage can use either one or two parts (that is, a substitution pattern is optional) — by default it doesn't and only needs a single part like most other stage types. The regex itself can also be omitted and in that case defaults to `.+`. The input is processed as follows:
 
 - The regex is applied to the input, and much like in a Split stage is separated into alternating strings which are either delimiters or matches.
 - The matches are then sorted (by default using standard lexicographic string sorting by their code points).
@@ -249,6 +256,10 @@ As the name implies, this stage can be used to sort strings. It is currently als
 As a simple example, the following stage sorts all the non-empty lines in the input:
 
     O`.+
+
+As does this one:
+
+    O`
 
 Whereas this stage would sort all the characters in the string by their code points:
 
@@ -263,3 +274,7 @@ Options can be used for even more elaborate sorting tasks:
 Sort stages currently support one limit:
 
 - **Limit 1**: Determines which matches should be sorted. All matches that don't fall in this range are ignored and simply part of the delimiters around the matches.
+
+## Deduplication
+
+*soon...*
