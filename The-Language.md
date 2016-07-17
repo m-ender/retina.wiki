@@ -277,4 +277,12 @@ Sort stages currently support one limit:
 
 ## Deduplication
 
-*soon...*
+This stage can be used to remove duplicates from the input. Like sorting, this stage can use either one or two parts (i.e. it has an optional substitution). Also like sorting, the regex of this stage can be omitted and defaults to `.+`. Without any options, this simply finds all matches in the string and then removes those matches that are equal to an earlier match. Note that when used with the `r` modifier (right-to-left matching), matches are processed from the end, so the last occurrence of every substring will be kept. 
+
+Deduplication stages currently have only one dedicate option:
+
+- `$`: This is essentially "deduplicate by". With this option, the stage expects a substitution pattern on the next line. Equality of matches will be determined based on the result of that substitution.
+
+Deduplication stages currently support one limit:
+
+- **Limit 1**: Determines which matches should be considered for deduplication. All matches that don't fall in this range are ignored and will neither be removed, nor be checked for equality with other matches.
