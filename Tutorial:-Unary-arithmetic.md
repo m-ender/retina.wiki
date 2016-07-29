@@ -90,7 +90,7 @@ Or if want to subtract 1, just don't include it in the captures:
 
 ````
 
-It uses [this algorithm](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#gcd-greatest-common-divisor-highest-common-factor-hcf), but used `1` instead of `|`.
+It uses [this algorithm](https://upload.wikimedia.org/wikipedia/commons/e/ed/Binary_to_Unary_using_Markov_algorithm.png), but used `1` instead of `|`.
 
 Note that the second rule is applied first, then followed by repeated application of the first rule, and finally one application of the third rule.
 
