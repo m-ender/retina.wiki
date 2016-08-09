@@ -233,12 +233,12 @@ If a character appears multiple times in `from`, only its first occurrence is ta
 
 This mode allows simple character transformations which would otherwise require listing every character separately. Some examples:
 
-    Tx`Ll`lL          # Swap the case of all ASCII letters in the input.
-    Tx`l`L`\b.        # Capitalise the first letter of each word.
-    Tx`L`N-ZA-M       # ROT-13.
-    Tx`L`N-ZL         # Also ROT-13.
-    Tx`L`RL           # Atbash cypher.
-    Tx`L`Ro           # Also Atbash cypher.
+    T`Ll`lL          # Swap the case of all ASCII letters in the input.
+    T`l`L`\b.        # Capitalise the first letter of each word.
+    T`L`N-ZA-M       # ROT-13.
+    T`L`N-ZL         # Also ROT-13.
+    T`L`RL           # Atbash cypher.
+    T`L`Ro           # Also Atbash cypher.
 
 Transliterate mode currently doesn't have any dedicated options, but it supports two limits:
 
