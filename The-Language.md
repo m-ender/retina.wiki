@@ -162,7 +162,7 @@ Replace stages do what it says on the tin: they replace all matches of the regex
 
 - **Limit 1:** Determines which matches to replace. Other matches left unchanged.
 
-Replace mode does not use .NET's built-in `Regex.Replace`, but a custom implementation instead. All of the substitution elements `$...` that are valid in .NET also work in Replace mode. However, Retina understands the following additional substitution elements:
+Replace mode does not use .NET's built-in `Regex.Replace`, but a custom implementation instead. All of the substitution elements `$...` that are valid in .NET also work in Replace mode ([see MSDN](https://msdn.microsoft.com/en-us/library/ewy2t5e0%28v=vs.110%29.aspx) for details). However, Retina understands the following additional substitution elements:
 
 - `$n`: Is an escape sequence for a linefeed character (0x0A), much like `\n` inside a regex.
 - `$#1`, `$#{foo}`: By inserting `#` into a group reference, the number of captures made by that group is included (instead of the value of the last capture). This also works with `$#+`. This creates a simple way to count things and convert unary to decimal.
