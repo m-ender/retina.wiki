@@ -122,7 +122,7 @@ Let us say that we would like to convert unary to base 3.
     ;(1*)
     $.1
 
-To modify it to other bases, just modify the first line. For example, base 4 would have the first line being `+\`(1+)\1\1\1` (or `\1{3}` instead of `\1\1\1` which makes it shorter).
+To modify it to other bases, just modify the first line. For example, base 4 would have the first line being ``+`(1+)\1\1\1`` (or `\1{3}` instead of `\1\1\1` which makes it shorter).
 
 Alternatively, you could repeatedly apply [divmod](https://github.com/mbuettner/retina/wiki/Tutorial:-Unary-arithmetic#divmod):
 
