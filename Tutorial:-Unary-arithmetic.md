@@ -325,4 +325,4 @@ Assuming the input is `a;b`:
     ^(1+)\1*;\1+$
     $1
 
-This finds the greatest (greedy regex delimiter) number of which the two numbers are its multiple, and then replace the whole string by that number.
+This finds the greatest number of which the two numbers are a multiple, and then replace the whole string by that number.
