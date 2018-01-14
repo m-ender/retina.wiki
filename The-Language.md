@@ -1,3 +1,5 @@
+**This revision documents Retina 0.8.2, the last release before Retina 1.0. [See here](https://github.com/m-ender/retina/wiki/The-Language) for documentation of the latest version.**
+
 Retina is a regex-based recreational programming language. Every program works by reading a (finite) string from standard input, transforming it via one or more regex operations (e.g. matching, splitting, and most of all substituting). Under the hood, it uses .NET's regex engine, which means that both the .NET flavour and the ECMAScript flavour are available.
 
 Retina was mainly developed for [code golf](https://en.wikipedia.org/wiki/Code_golf) which may explain its very terse configuration syntax and some weird design decisions.
