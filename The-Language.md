@@ -472,13 +472,13 @@ Options for a group can go left of *either* parenthesis. This is to ensure that 
     3(G`
     5)G`
 
-<!>
+<!-- -->
 
 
     5 3(G`
     )G`
 
-<!>
+<!-- -->
 
     (G`
     5 3)G`
@@ -488,13 +488,13 @@ To combine unary compound stages and groups, we still follow the same basic rule
     >(G`
     *)G`
 
-<!>
+<!-- -->
 
 
     *>(G`
     )G`
 
-<!>
+<!-- -->
 
     (G`
     *>)G`
@@ -504,12 +504,12 @@ In each case we have a group containing two atomic stages, wrapped in an output 
     &(>(G`
     +)*)G`
 
-<!>
+<!-- -->
 
     +&(>*(G`
     ))G`
 
-<!>
+<!-- -->
 
     (>*(G`
     +&))G`
@@ -521,7 +521,7 @@ Finally, there are the shorthand notations `{` and `}`. The most common use case
     {G`
     }G`
 
-<!>
+<!-- -->
 
     +(G`
     +)G`
@@ -531,12 +531,12 @@ Furthermore, due to the way options and compound stages on the two parentheses i
     \(G`
     }G`
 
-<!>
+<!-- -->
 
     \(G`
     +)G`
 
-<!>
+<!-- -->
 
     +\(G`
     )G`
