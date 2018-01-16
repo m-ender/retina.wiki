@@ -138,7 +138,7 @@ Retina will normally print the final result of the program at the end of the pro
 
 For the rare case where this is relevant, here is the exact specification of this feature. This part assumes some knowledge about output stages from later sections of the documentation, and can be safely skipped on a first read.
 
-*Before* implicitly wrapping the top level of stages in a group stage, Retina looks at the final stage in that list. If this stage is *not* an output stage (another type of compound stage), *or* it's an output stage with the "pre-print" option active, that final stage gets implicitly wrapped in an output stage. In particular, this means that the implicit output stage can be replaced by an explicit output stage which can then be configured. Here are some examples using a simple to-upper-case program T`l`L (each line should be thought of as a separate program):
+*Before* implicitly wrapping the top level of stages in a group stage, Retina looks at the final stage in that list. If this stage is *not* an output stage (another type of compound stage), *or* it's an output stage with the "pre-print" option active, that final stage gets implicitly wrapped in an output stage. In particular, this means that the implicit output stage can be replaced by an explicit output stage which can then be configured. Here are some examples using a simple to-upper-case program ``T`l`L`` (each line should be thought of as a separate program):
 
     T`l`L           # Implicitly prints the upper-cased result.
     >T`l`L          # Does the same thing, but the output has been made explicit.
