@@ -4,4 +4,4 @@ Retina is a regex-based recreational programming language. Every program works b
 
 Retina was mainly developed for [code golf](https://en.wikipedia.org/wiki/Code_golf) which may explain its very terse configuration syntax and some weird design decisions.
 
-See [The Language](The Language) for complete documentation of all language features. I will try to write a more accessible tutorial for anyone new to the language soon.
+See [The Language](The-Language) for complete documentation of all language features. I will try to write a more accessible tutorial for anyone new to the language soon.
