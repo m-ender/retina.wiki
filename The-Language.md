@@ -903,7 +903,7 @@ The following options are available:
 
 - **Limit 2:** The second limit filters which characters *in each match* will be marked for deletion.
 - `?` **(random):** Instead of keeping the first match in each group, a random match will be kept.
-- `^` **(random):** Instead of keeping the first match in each group, the last match will be kept. `?` takes precedence over `^`.
+- `^` **(reverse):** Instead of keeping the first match in each group, the last match will be kept. `?` takes precedence over `^`.
 
 ### Grep, `G`
 
