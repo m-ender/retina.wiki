@@ -1,4 +1,4 @@
-***Under construction...***
+***Under construction...*** (...and out of date. This was written for Retina 0.8.2.)
 
 ## Table of contents
 
