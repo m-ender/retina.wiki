@@ -161,9 +161,21 @@ As a general rule, if there are multiple mutually exclusive options of the same 
 
 ## Global flags
 
-Let's start with the simplest type of option: global flags. These can appear in any configuration, anywhere in the program, and modify some part of Retina's overall behaviour. There is currently only a single global flag:
+Let's start with the simplest type of option: global flags. These can appear in any configuration, anywhere in the program, and modify some part of Retina's overall behaviour.
+
+The descriptions assume knowledge of the feature the flag affects, but will link to the relevant sections of the documentation.
 
 - `.`: Silent. This disables Retina's [implicit output](#implicit-output) at the end of the program.
+- `!#n`: Log limit. `n` is a positive integer, but can be omitted for zero (i.e. `!#` and `!#0` are identical). This limits the size of the [running result log](#history), so that only the last **n** results are retained. Using `!#` lets you switch off the result log completely (while keeping the stage history active).
+- `!.`: By default, most stages register with the [history](#history) to record their results. This flag toggles this, so that stages *from this point onward* will not register by default. Output stages and unconfigured dry run stages still won't register. Using the `!.` again switches the default back on (so you can bracket a section that you don't want to register with the history with two uses of `!.`). Individual stages can be toggled on or off with the `!,` option.
+
+  Note that `!.` is an indication for the parser and is processed *before any stages in the current source are created*. In particular, the following two stages are equivalent, and the flag affects both the constant stage and the compound per-line stage:
+
+      !.%K`foo
+
+  <!-- -->
+
+      %!.K`foo
 
 ## Stage type
 
@@ -401,6 +413,10 @@ We can also get a list that looks more like an array in many mainstream language
 
 ## General options
 
+The following option is available on all stages (atomic and compound):
+
+- `!,`: Toggles whether this stage registers with the [history](#history) to record its results. By default, all stages do register, but this default can itself be toggled with the [global option](#global-flags) `!.`. Output stages and unconfigured dry run stages never register with the history, regardless of these options.
+
 The remaining options are available on most stages, but their exact meaning depends on the stage they're used on. See the sections on the individual stages for details.
 
 - `^`: Reverse. This option reverses, negates or inverts some behaviour of the stage. Make sure not to put this directly in front of a limit, or it will be parsed as an inverted limit instead of a separate option.
@@ -557,37 +573,45 @@ Retina programs form a pipeline for transforming the program's input to an outpu
 
 ## History
 
-Retina has a concept of a *result history*, or *history* for short. Most types of stages record their result in the history, where it can be referred to from inside regex substitutions. The stages that do *not* interact with the history are output stages, as these only cause a side effect (but their result will always be identical to their child stage's result), as well as dry run stages without a regex or string option, as their result will always be identical to their input.
+Retina has a concept of a *result history*, or *history* for short. Most types of stages record their result in the history, where it can be referred to from inside regex substitutions.
+
+The stages that do *not* interact with the history are output stages, as these only cause a side effect (but their result will always be identical to their child stage's result), as well as dry run stages without a regex or string option, as their result will always be identical to their input. The options [`!.`](#global-flags) and [`!,`](#general-options) can be used to control whether all other stages register themselves with the history (by default, they do).
 
 This history consists of two parts:
 
-1. For each stage (except output stages and unconfigured dry run stages), Retina remembers the last result produced by that stage. It's possible for any stage to provide several results over the course of a program if that stage is run in a loop. To access this last result, one needs the stage's index. Index `0` corresponds to the program's input. After that, the program's stage tree is numbered in a [post-order traversal](https://en.wikipedia.org/wiki/Tree_traversal#Post-order), skipping over output stages and unconfigured dry run stages. In other words, for each compound stage we first number its child stages (down to atomic stages) before assigning a number to the compound stage itself and then progressing to the next stage at the same level.
+1. **Stage history.** For each registered stage, Retina remembers the last result produced by that stage. It's possible for any stage to provide several results over the course of a program if that stage is run in a loop. To access this last result, one needs the stage's index. Index `0` corresponds to the program's input. After that, the program's stage tree is numbered in a [post-order traversal](https://en.wikipedia.org/wiki/Tree_traversal#Post-order), skipping over unregistered stages. In other words, for each compound stage we first number its child stages (down to atomic stages) before assigning a number to the compound stage itself and then progressing to the next stage at the same level.
 
-  Here is an example:
+   Here is an example:
 
-      +A`
-      (*>C`
-      D`
-      &)%G`
+       !,+A`
+       (_>C`
+       D!,`
+       &)*%G`
 
-  The stage indices correspond to the following stages:
+   The stage indices correspond to the following stages:
 
-      0  Program input
-      1  A
-      2  +
-      3  C
-      4  *
-      5  D
-      6  G
-      7  %
-      8  ()
-      9  &
+       0  Program input
+       1  A
+       2  C
+       3  _
+       4  G
+       5  %
+       6  ()
+       7  &
 
-  Technically, the implicit group stage surrounding the entire program also gets its own index (10, in this case), but it won't record a result before the program terminates and is therefore useless.
+   Note that `+` and `D` are skipped because of the `!,` option, `>` is skipped because it's an output stage and `*` is skipped because it's a dry run stage without a string or regex option.
 
-2. Each stage (except output stages and unconfigured dry run stages) also records its result in a running log. It's possible to refer back to the **n**th most recent result in this log from a regex substitution, regardless of which stage produced that result. This log initially also contains only the program's input. This log makes it possible to refer to stage results from earlier loop iterations (among other things).
+   Technically, the implicit group stage surrounding the entire program also gets its own index (8, in this case), but it won't record a result before the program terminates and is therefore useless.
 
-How exactly the history can be accessed is explained in the section on Retina's substitution syntax.
+2. **Result log.** Each registered stage also records its result in a running log. It's possible to refer back to the **n**th most recent result in this log from a regex substitution, regardless of which stage produced that result. This log initially also contains only the program's input. This log makes it possible to refer to stage results from earlier loop iterations (among other things).
+
+   As this log can potential grow in memory usage indefinitely, Retina contains a couple of measures to control its size:
+
+   First, the result log is only active if at least one substitution in the program contains a `$-n` [history element](#shorthand-elements) or a `${…}` [dynamic element](#dynamic-elements). Otherwise it's impossible to access the result log, so it doesn't need to be kept track of. However, note that even a substitution element like `${a}`, which refers to a named capturing group, will activate the result log.
+
+   Second, the [global option](#global-flags) `!#n` can be used to limit the log in size. With this option, only the last **n** results will be remembered. Using `!#0` (or the equivalent `!#`) disables the log completely.
+
+How exactly the history can be accessed is explained in the section on Retina's [substitution syntax](#substitution-syntax).
 
 ## Executing an atomic stage
 
