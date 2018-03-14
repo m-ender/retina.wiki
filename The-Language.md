@@ -407,9 +407,13 @@ We can turn this into a comma-separated list by using the option `|',` or `|,`:
 
     abc,def,ghi
 
-We can also get a list that looks more like an array in many mainstream languages by using the configuration `[[|", "]]`, which lets the prefix to `[`, the delimiter to `,` followed by a space and the suffix to `]`:
+We can also get a list that looks more like an array in many mainstream languages by using the configuration `[[|", "]]`, which sets the prefix to `[`, the delimiter to `,` followed by a space and the suffix to `]`:
 
     [abc, def, ghi]
+
+You can also specify an empty string as the separator if you want the results all squished together, using `|""`:
+
+    abcdefghi
 
 ## General options
 
