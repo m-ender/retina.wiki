@@ -1133,7 +1133,7 @@ The following options are available to modify this behaviour:
 
 ### Conditional, `&`
 
-Without additional configuration, this stage does nothing, but it is generally used it a regex option. If a regex option is given, the child stage is only executed if the regex matches the input. Otherwise, the input is returned unchanged.
+Without additional configuration, this stage does nothing, but it is generally used with a regex option. If a regex option is given, the child stage is only executed if the regex matches the input. Otherwise, the input is returned unchanged.
 
 The following options are available:
 
