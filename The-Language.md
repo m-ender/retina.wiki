@@ -937,7 +937,7 @@ The following options are available:
 
 This stage is used to find lines from the input which contain matches.
 
-The stage first splits its input into lines (usually by splitting around linefeed characters, but this can be configured). It will then mark all lines which intersect with at least one match. This intersection may be an empty string: if a match begins at the end of a line (but doesn't include the last character of the line), the line is still discarded.
+The stage first splits its input into lines (usually by splitting around linefeed characters, but this can be configured). It will then mark all lines which intersect with at least one match. This intersection may be an empty string: if a match begins at the end of a line (but doesn't include the last character of the line), the line is still kept.
 
 Next, all *unmarked* lines are discarded. Finally, the remaining lines are returned as a list.
 
