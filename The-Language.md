@@ -801,9 +801,13 @@ It is also possible to insert certain modifiers into these elements. The modifie
 - **Adjacent:** Any one of `<>[]`. This can be used with full match elements, numbered groups and context elements. `$<x` generates `$x` in the context of the *separator* left of the current match. `$>x` does the same for the separator right of the current match. `$[x` generates `$x` in the context of the *match* left of the current match (and analogously for `$]x`).
 
   Normally, `$[x` will generate an empty string if the current match is already the leftmost match. However, if the current stage uses the [custom regex modifier](#regex-modifiers) `y` the matches are treated cyclically instead, so that `$[x` on the leftmost match would refer to `$x` in the context of the rightmost match and vice versa for `$]x`.
-- **Generic modifiers:** Any one of `#?`. can be used with full match elements or numbered groups.
+- **Generic modifiers:** Any one of `#:;?`. can be used with full match elements or (in the case of `#?`) numbered groups.
 
   `$#&` or `$#0` generates the number of groups with successful matches. `$#n` generates the number of captures performed by group `n`.
+
+  `$:&` or `$:0` generates the match's 0-based index from the left (regardless of whether the regex was matched LTR or RTL). If this gets shifted to a separator with `<` or `>`, it generates the separator's index instead. In particular, `$>:&` effectively generates the 1-based index of the match.
+
+  `$;&` or `$;0` generates the match's 0-based index from the right (regardless of whether the regex was matched LTR or RTL). If this gets shifted to a separator with `<` or `>`, it generates the separator's index instead. In particular, `$<;&` effectively generates the 1-based index of the match.
 
   `$?&` or `$?0` generates the last value captured by a uniformly random group. This may pick a group that didn't have any captures at all, in which case the result is an empty string. `$?n` generates a random capture from group `n`.
 - **Line only:** `%`. This can be used with context elements. If it is used, the generated string stops at the nearest linefeed (searching from the match). In other words, `$%=` generates the line the match is on, ``$%` `` generates the match's prefix on its line, ``$%'`` generates the suffix on its line.
