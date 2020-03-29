@@ -2,7 +2,7 @@ Retina is a regex-based recreational programming language. Every program works b
 
 Retina was mainly developed for [code golf](https://en.wikipedia.org/wiki/Code_golf) which may explain its very terse configuration syntax and some weird design decisions.
 
-This document provides a complete documentation of all language features and is quite a behemoth for a recreational programming language. Annotated example programs and a tutorial will hopefully be added to this wiki shortly, but in the meantime, I'm afraid you'll have to make do without a TL;DR.
+This document provides a complete documentation of all language features and is quite a behemoth for a recreational programming language. Some annotated example programs and a tutorial [can be found the Examples folder](https://github.com/m-ender/retina/tree/master/Examples) of the repository.
 
 # Table of Contents
 
